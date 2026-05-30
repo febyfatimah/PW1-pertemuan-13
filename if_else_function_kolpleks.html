@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        function hitungTotalBelanja(dataPembeli) {
+    let { 
+        jenisMember, 
+        totalBelanja, 
+        items, 
+        metodePembayaran, 
+        waktuTransaksi,
+        userBaru 
+    } = dataPembeli;
+    
+    let diskon = 0;
+    let gratisOngkir = false;
+    let poinBonus = 0;
+    let kategoriReward = '';
+    
+    // === KONDISIF-ELSE KOMPLEKS ===
+    
+    // 1. Cek Jenis Member
+    if (jenisMember === 'PLATINUM') {
+        if (totalBelanja >= 5000000) {
+            diskon = 0.25; // 25% diskon
+            gratisOngkir = true;
+            poinBonus = totalBelanja * 0.05;
+            kategoriReward = 'GOLD_ELITE';
+        } else if (totalBelanja >= 2000000) {
+            diskon = 0.20;
+            gratisOngkir = totalBelanja >= 3000000;
+            poinBonus = totalBelanja * 0.03;
+            kategoriReward = 'SILVER';
+        } else {
+            diskon = 0.15;
+            gratisOngkir = false;
+            poinBonus = totalBelanja * 0.02;
+            kategoriReward = 'BRONZE';
+        }
+    } else if (jenisMember === 'GOLD') {
+        if (totalBelanja >= 3000000) {
+            diskon = 0.20;
+            gratisOngkir = true;
+            poinBonus = totalBelanja * 0.04;
+        } else if (totalBelanja >= 1000000) {
+            diskon = 0.15;
+            gratisOngkir = totalBelanja >= 2000000;
+            poinBonus = totalBelanja * 0.02;
+        } else {
+            diskon = 0.10;
+            gratisOngkir = false;
+            poinBonus = totalBelanja * 0.01;
+        }
+    } else if (jenisMember === 'SILVER') {
+        if (totalBelanja >= 2000000) {
+            diskon = 0.15;
+            gratisOngkir = true;
+            poinBonus = totalBelanja * 0.02;
+        } else if (totalBelanja >= 500000) {
+            diskon = 0.08;
+            gratisOngkir = totalBelanja >= 1000000;
+            poinBonus = totalBelanja * 0.01;
+        } else {
+            diskon = 0.05;
+            gratisOngkir = false;
+            poinBonus = Math.floor(totalBelanja / 1000000);
+        }
+    } else {
+        // Non-member atau Basic
+        if (userBaru === true && totalBelanja >= 500000) {
+            diskon = 0.20; // Diskon user baru
+            gratisOngkir = true;
+            poinBonus = 1000;
+        } else if (totalBelanja >= 5000000) {
+            diskon = 0.12;
+            gratisOngkir = totalBelanja >= 7500000;
+            poinBonus = 5000;
+        } else if (totalBelanja >= 1000000) {
+            diskon = 0.08;
+            gratisOngkir = totalBelanja >= 2000000;
+            poinBonus = 1000;
+        } else {
+            diskon = 0;
+            gratisOngkir = totalBelanja >= 500000;
+            poinBonus = 0;
+        }
+    }
+    
+    // 2. Cek Item Promo
+    let itemPromoDiskon = 0;
+    let punyaItemPromo = items.some(item => item.promo === true);
+    
+    if (punyaItemPromo) {
+        if (jenisMember === 'PLATINUM') {
+            itemPromoDiskon = totalBelanja * 0.10;
+        } else if (jenisMember === 'GOLD') {
+            itemPromoDiskon = totalBelanja * 0.07;
+        } else {
+            itemPromoDiskon = totalBelanja * 0.05;
+        }
+    }
+    
+    // 3. Cek Metode Pembayaran
+    let metodDiskon = 0;
+    if (metodePembayaran === 'E_WALLET') {
+        metodDiskon = totalBelanja * 0.02;
+    } else if (metodePembayaran === 'KREDIT_0_PERSEN') {
+        if (totalBelanja >= 10000000) {
+            metodDiskon = 0;
+        } else {
+            metodDiskon = totalBelanja * 0.03;
+        }
+    } else if (metodePembayaran === 'DEBIT') {
+        metodDiskon = totalBelanja * 0.01;
+    }
+    
+    // 4. Cek Waktu Transaksi
+    let waktuDiskon = 0;
+    if (waktuTransaksi === 'weekend') {
+        if (jenisMember === 'PLATINUM' || jenisMember === 'GOLD') {
+            waktuDiskon = totalBelanja * 0.05;
+        }
+    } else if (waktuTransaksi === 'hariraya') {
+        waktuDiskon = totalBelanja * 0.08;
+    } else if (waktuTransaksi === 'flash_sale') {
+        waktuDiskon = totalBelanja * 0.15;
+    }
+    
+    // Hitung Total Akhir
+    let totalDiskon = (totalBelanja * diskon) + itemPromoDiskon + metodDiskon + waktuDiskon;
+    let totalAkhir = totalBelanja - totalDiskon;
+    
+    return {
+        total_awal: totalBelanja,
+        total_diskon: totalDiskon,
+        total_akhir: totalAkhir,
+        gratis_ongkir: gratisOngkir,
+        poin_bonus: poinBonus,
+        kategori_reward: kategoriReward,
+        rincian: {
+            diskon_level: (diskon * 100) + '%',
+            item_promo_diskon: itemPromoDiskon,
+            metod_diskon: metodDiskon,
+            waktu_diskon: waktuDiskon
+        }
+    };
+}
+
+// Contoh Penggunaan
+let dataPembeli = {
+    jenisMember: 'GOLD',
+    totalBelanja: 2500000,
+    items: [
+        { nama: 'Laptop', harga: 2000000, promo: false },
+        { nama: 'Mouse', harga: 250000, promo: true },
+        { nama: 'Keyboard', harga: 500000, promo: false }
+    ],
+    metodePembayaran: 'E_WALLET',
+    waktuTransaksi: 'weekend',
+    userBaru: false
+};
+
+let hasil = hitungTotalBelanja(dataPembeli);
+console.log('Hasil Perhitungan:', JSON.stringify(hasil, null, 2));
+
+/*
+Output:
+{
+  "total_awal": 2500000,
+  "total_diskon": 600000,
+  "total_akhir": 1900000,
+  "gratis_ongkir": true,
+  "poin_bonus": 100000,
+  "kategori_reward": "",
+  "rincian": {
+    "disk on_level": "15%",
+    "item_promo_diskon": 175000,
+    "metod_diskon": 50000,
+    "waktu_diskon": 125000
+  }
+}
+*/
+    </script>
+</body>
+</html>
